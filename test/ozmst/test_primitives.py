@@ -179,6 +179,23 @@ def run(lib):
         assert out.raw==expected
         total+=1
     print("285 algorithm 1 128-bit raw transform cases:",total)
+    framed=bind(lib,"crypto_ozmst285_alg1_128_digest_framed",P,N,P,N,P,N,P,N)
+    total=0
+    for _,key,message,trailers,expected in records("ozmst285-128-framed.vec"):
+        key,message,trailers,expected=map(bytes.fromhex,(key,message,trailers,expected))
+        result=C.create_string_buffer(16)
+        assert framed(message,len(message),trailers,len(trailers),key,len(key),result,16)==1
+        assert result.raw==expected
+        alias=C.create_string_buffer(trailers,len(trailers))
+        assert framed(message,len(message),alias,len(alias),key,16,alias,len(alias))==1
+        assert alias.raw[:16]==expected
+        total+=1
+    assert total==96
+    for length in (0,16,31,33,63,65):
+        assert framed(None,0,bytes(length),length,key,16,result,16)==0
+        assert result.raw==bytes(16)
+    print("285 algorithm 1 explicit framing cases:",total)
+
 
     check=bind(lib,"crypto_ozmst285_alg1_key_check",P,N,U,P)
     CALLBACK=C.CFUNCTYPE(I,P,P,N)

@@ -40,6 +40,7 @@ EXTRA_DIST += \
 	test/ozmst/ozmst270-mac-widths.vec \
 	test/ozmst/ozmst270-mac32.vec \
 	test/ozmst/ozmst270-modes.vec \
+	test/ozmst/ozmst285-128-framed.vec \
 	test/ozmst/ozmst285-128-kernel.vec \
 	test/ozmst/ozmst285-alg1-explicit.vec \
 	test/ozmst/ozmst285-checked-digest.vec \
@@ -50,4 +51,7 @@ EXTRA_DIST += \
 	test/ozmst/ozmst286-domain-entropy-1024-256.vec \
 	test/ozmst/ozmst286-domain-entropy-256-255.vec \
 	test/ozmst/test_primitives.py \
-	test/ozmst/test_signatures.py
+	test/ozmst/test_signatures.py \
+	contrib/ozmst-profile/profile_evidence.py \
+	contrib/ozmst-profile/test_profile_evidence.py \
+	contrib/ozmst-profile/README.md

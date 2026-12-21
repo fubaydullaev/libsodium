@@ -188,3 +188,23 @@ Remaining external specification gaps include complete 285 algorithm 1
 interpretation, keyed-hash/session profiles, production curve/S-box/OID
 mappings and ASN.1/PKI profiles. The fork is experimental and the work
 does not establish complete O'zMSt conformance or upstream acceptance.
+
+
+## Explicit-trailer message-chain API (2026-12-21)
+
+The 128-bit digestFramed / DigestFramed / 128_digest_framed API processes
+arbitrary byte messages, zero-pads a nonempty partial 16-byte final message
+block, seeds state from the first block (or the first trailer if the message
+is empty), and absorbs explicitly supplied 32- or 64-byte serialized trailers.
+The caller supplies their bytes and order; there is no default trailer formula.
+Only the 16-byte final state is returned. Intermediate round-key state is
+cleared; managed-runtime erase limitations still apply. The interface does
+not establish the definitive 128-bit framing or keyed-hash profile.
+
+The 96 derived records cover 4 R values, 12 message lengths and both
+trailer sizes, including empty and boundary messages. The fixtures follow
+the independent raw-transform reference and represent two caller-selected
+test encodings. Their shared SHA-256 is
+75025868b495ed44a4d4e8f46b80074f643be086672123f45864d22ec4e81809.
+All five focused source builds pass. See [profile evidence](contrib/ozmst-profile/README.md)
+for explicit numerical and public DER checks; no national profile is inferred.

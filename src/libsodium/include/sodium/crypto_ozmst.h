@@ -165,6 +165,21 @@ int crypto_ozmst285_alg1_128_transform(
     const unsigned char *key, size_t key_len,
     unsigned char *out, size_t out_size);
 
+
+/* Complete the explicit message chain, with caller-serialized trailers.
+ * Zero-pad only a nonempty partial message block. Trailers are exactly 32 or
+ * 64 bytes in caller-selected order. Seed from the first block of the combined
+ * sequence; return only its final 16-byte state, never the sensitive round key.
+ * No production framing is selected. Output may overlap the inputs; failure
+ * clears min(out_size,16) bytes. The key must be exactly 16 bytes.
+ */
+SODIUM_EXPORT
+int crypto_ozmst285_alg1_128_digest_framed(
+    const unsigned char *message, size_t message_len,
+    const unsigned char *trailers, size_t trailer_len,
+    const unsigned char *key, size_t key_len,
+    unsigned char *out, size_t out_size);
+
 /* Experimental functional mixing-key policy for the supplied 285 algorithm 1.
  * Explicit 4/8-bit elements, literal SECOND-element R, and invertibility of
  * each actual section 6.2.3 mixing map over Z/(2^bits). This is not a complete

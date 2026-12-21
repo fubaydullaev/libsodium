@@ -208,3 +208,55 @@ done:
     sodium_memzero(original,sizeof(original)); sodium_memzero(result,sizeof(result));
     return ok;
 }
+
+
+/* First block seeds the state; subsequent blocks advance both state and key. */
+static int framed_absorb(unsigned char working[32], const unsigned char block[16],
+                         const unsigned char key[16], int *seeded)
+{
+    if (!*seeded) {
+        memcpy(working, block, 16);
+        memcpy(working + 16, key, 16);
+        *seeded = 1;
+        return 1;
+    }
+    return crypto_ozmst285_alg1_128_transform(working, 16, block, 16,
+                                      working + 16, 16, key, 16, working, 32);
+}
+
+int crypto_ozmst285_alg1_128_digest_framed(
+    const unsigned char *message, size_t message_len,
+    const unsigned char *trailers, size_t trailer_len,
+    const unsigned char *key, size_t key_len,
+    unsigned char *out, size_t out_size)
+{
+    unsigned char working[32] = {0}, block[16] = {0};
+    size_t take;
+    int seeded = 0, ok = 0;
+    if (!out || out_size < 16 || !key || key_len != 16 ||
+        (!message && message_len != 0) || !trailers ||
+        (trailer_len != 32 && trailer_len != 64))
+        goto done;
+    if ((key[0] & 15u) < 4 || (key[0] & 15u) > 10 || (key[0] & 1u))
+        goto done;
+    while (message_len != 0) {
+        take = message_len < 16 ? message_len : 16;
+        memset(block, 0, sizeof block);
+        memcpy(block, message, take);
+        if (!framed_absorb(working, block, key, &seeded)) goto done;
+        message += take;
+        message_len -= take;
+    }
+    while (trailer_len != 0) {
+        if (!framed_absorb(working, trailers, key, &seeded)) goto done;
+        trailers += 16;
+        trailer_len -= 16;
+    }
+    memcpy(out, working, 16);
+    ok = 1;
+done:
+    if (!ok && out) sodium_memzero(out, out_size < 16 ? out_size : 16);
+    sodium_memzero(working, sizeof working);
+    sodium_memzero(block, sizeof block);
+    return ok;
+}
