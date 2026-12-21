@@ -46,6 +46,7 @@ EXTRA_DIST = \
 	generichash3.exp \
 	hash.exp \
 	hash3.exp \
+	hash_ozmst285_alg2.exp \
 	hash_sha3256.exp \
 	hash_sha3512.exp \
 	ipcrypt.exp \
@@ -155,6 +156,7 @@ DISTCLEANFILES = \
 	hash.res \
 	hash2.res \
 	hash3.res \
+	hash_ozmst285_alg2.res \
 	hash_sha3256.res \
 	hash_sha3512.res \
 	ipcrypt.res \
@@ -269,6 +271,7 @@ TESTS_TARGETS = \
 	generichash3 \
 	hash \
 	hash3 \
+	hash_ozmst285_alg2 \
 	hash_sha3256 \
 	hash_sha3512 \
 	ipcrypt \
@@ -457,6 +460,9 @@ hash_LDADD                = $(TESTS_LDADD)
 
 hash3_SOURCE              = cmptest.h hash3.c
 hash3_LDADD               = $(TESTS_LDADD)
+
+hash_ozmst285_alg2_SOURCES = cmptest.h hash_ozmst285_alg2.c ozmst285_alg2_vectors.h
+hash_ozmst285_alg2_LDADD = $(TESTS_LDADD)
 
 hash_sha3256_SOURCE       = cmptest.h hash_sha3256.c
 hash_sha3256_LDADD        = $(TESTS_LDADD)

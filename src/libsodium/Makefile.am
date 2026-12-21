@@ -47,6 +47,7 @@ libsodium_la_SOURCES = \
 	crypto_generichash/blake2b/ref/blake2b-ref.c \
 	crypto_generichash/blake2b/ref/generichash_blake2b.c \
 	crypto_hash/crypto_hash.c \
+	crypto_hash/ozmst285_alg2.c \
 	crypto_hash/sha256/hash_sha256.c \
 	crypto_hash/sha256/cp/hash_sha256_cp.c \
 	crypto_hash/sha512/hash_sha512.c \

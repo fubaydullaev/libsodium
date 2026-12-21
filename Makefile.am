@@ -7,6 +7,7 @@ EXTRA_DIST = \
 	ChangeLog \
 	CITATION.cff \
 	LICENSE \
+	OZMST.md \
 	README.markdown \
 	THANKS
 
