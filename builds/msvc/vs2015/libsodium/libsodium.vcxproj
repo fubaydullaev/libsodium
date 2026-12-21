@@ -162,6 +162,9 @@
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_ipcrypt\crypto_ipcrypt.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_ipcrypt\ipcrypt_soft.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_ipcrypt\ipcrypt_aesni.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\ozmst270_alg1.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\ozmst270_alg1_keys.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\ozmst270_alg2.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\crypto_stream.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\xchacha20\stream_xchacha20.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\chacha20\stream_chacha20.c" />
@@ -185,6 +188,10 @@
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\crypto_hash.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\sha512\hash_sha512.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\sha512\cp\hash_sha512_cp.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1_128.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1_key.c" />
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1_checked.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg2.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\sha3\hash_sha3.c" />
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\sha256\hash_sha256.c" />
@@ -291,6 +298,7 @@
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_pwhash_argon2id.h" />
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_secretstream_xchacha20poly1305.h" />
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_pwhash_scryptsalsa208sha256.h" />
+    <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_ozmst.h" />
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_hash_ozmst285_alg2.h" />
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_hash_sha3.h" />
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_kem_xwing.h" />

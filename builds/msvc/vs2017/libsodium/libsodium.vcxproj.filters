@@ -306,6 +306,15 @@
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_ipcrypt\ipcrypt_aesni.c">
       <Filter>crypto_ipcrypt</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\ozmst270_alg1.c">
+      <Filter>crypto_stream</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\ozmst270_alg1_keys.c">
+      <Filter>crypto_stream</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\ozmst270_alg2.c">
+      <Filter>crypto_stream</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_stream\crypto_stream.c">
       <Filter>crypto_stream</Filter>
     </ClCompile>
@@ -374,6 +383,18 @@
     </ClCompile>
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\sha512\cp\hash_sha512_cp.c">
       <Filter>crypto_hash\sha512\cp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1.c">
+      <Filter>crypto_hash</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1_128.c">
+      <Filter>crypto_hash</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1_key.c">
+      <Filter>crypto_hash</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg1_checked.c">
+      <Filter>crypto_hash</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\src\libsodium\crypto_hash\ozmst285_alg2.c">
       <Filter>crypto_hash</Filter>
@@ -687,6 +708,9 @@
       <Filter>include\sodium</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_pwhash_scryptsalsa208sha256.h">
+      <Filter>include\sodium</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_ozmst.h">
       <Filter>include\sodium</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\src\libsodium\include\sodium\crypto_hash_ozmst285_alg2.h">

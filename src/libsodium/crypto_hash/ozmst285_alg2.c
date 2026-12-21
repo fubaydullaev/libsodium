@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "crypto_hash_ozmst285_alg2.h"
+#include "crypto_ozmst.h"
 #include "utils.h"
 
 #define OZMST_MAX_BYTES (UINT64_MAX / 8U)
@@ -48,23 +49,146 @@ substitute(uint32_t word, const unsigned char sbox[128])
     return (result << 11) | (result >> 21);
 }
 
+/* Forward/reverse block and 16-round imitation transform. */
 static void
-encipher(unsigned char out[8], const unsigned char in[8],
-         const unsigned char key[32], const unsigned char sbox[128])
+gost_rounds(unsigned char out[8], const unsigned char in[8],
+            const unsigned char key[32], const unsigned char sbox[128],
+            unsigned int rounds, int reverse)
 {
     uint32_t left = load_le32(in);
     uint32_t right = load_le32(in + 4);
     unsigned int round;
 
-    for (round = 0; round < 32; round++) {
-        unsigned int subkey = round < 24 ? round % 8 : 31 - round;
+    for (round = 0; round < rounds; round++) {
+        unsigned int index = reverse ? 31 - round : round;
+        unsigned int subkey = index < 24 ? index % 8 : 31 - index;
         uint32_t next = right ^ substitute(left + load_le32(key + 4 * subkey),
                                            sbox);
         right = left;
         left = next;
     }
-    store_le32(out, right);
-    store_le32(out + 4, left);
+    if (rounds == 16) {
+        store_le32(out, left);
+        store_le32(out + 4, right);
+    } else {
+        store_le32(out, right);
+        store_le32(out + 4, left);
+    }
+}
+
+static void
+encipher(unsigned char out[8], const unsigned char in[8],
+         const unsigned char key[32], const unsigned char sbox[128])
+{
+    gost_rounds(out, in, key, sbox, 32, 0);
+}
+
+static int
+valid_cipher_params(const unsigned char *key, size_t key_len,
+                    const unsigned char *sbox, size_t sbox_len)
+{
+    size_t i;
+    if (key == NULL || key_len != 32 || sbox == NULL || sbox_len != 128) {
+        return 0;
+    }
+    for (i = 0; i < sbox_len; ++i) {
+        if (sbox[i] > 15U) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int
+crypto_ozmst270_alg3_crypt(unsigned int mode, unsigned char *out,
+    const unsigned char *in, size_t len, const unsigned char *key, size_t key_len,
+    const unsigned char *sbox, size_t sbox_len, const unsigned char *iv,
+    size_t iv_len, int encrypting)
+{
+    unsigned char feedback[8] = {0}, stream[8], block[8];
+    uint32_t n3 = 0, n4 = 0;
+    size_t i, take;
+    if (!valid_cipher_params(key, key_len, sbox, sbox_len) ||
+        (encrypting != 0 && encrypting != 1) || mode < 1 || mode > 3 ||
+        (len && (!in || !out)) ||
+        (mode == 1 && (len % 8 || iv_len)) ||
+        (mode != 1 && (!iv || iv_len != 8))) {
+        return 0;
+    }
+    if (mode != 1) {
+        memcpy(feedback, iv, 8);
+    }
+    if (mode == 2 && len) {
+        encipher(stream, feedback, key, sbox);
+        n3 = load_le32(stream);
+        n4 = load_le32(stream + 4);
+    }
+    while (len) {
+        take = len < 8 ? len : 8;
+        if (mode == 1) {
+            gost_rounds(out, in, key, sbox, 32, !encrypting);
+        } else {
+            if (mode == 2) {
+                uint64_t sum;
+                n3 += UINT32_C(0x01010101);
+                sum = (uint64_t)n4 + UINT32_C(0x01010104);
+                n4 = (uint32_t)(sum >= UINT64_C(0x100000000)
+                     ? sum - UINT64_C(0xffffffff) : sum);
+                store_le32(feedback, n3);
+                store_le32(feedback + 4, n4);
+            }
+            encipher(stream, feedback, key, sbox);
+            memcpy(block, in, take);
+            for (i = 0; i < take; ++i) {
+                out[i] = block[i] ^ stream[i];
+            }
+            if (mode == 3 && take == 8) {
+                memcpy(feedback, encrypting ? out : block, 8);
+            }
+        }
+        len -= take;
+        in += take;
+        out += take;
+    }
+    sodium_memzero(feedback, sizeof feedback);
+    sodium_memzero(stream, sizeof stream);
+    sodium_memzero(block, sizeof block);
+    return 1;
+}
+
+int
+crypto_ozmst270_alg3_mac(unsigned char *out, size_t capacity,
+    unsigned int bits, const unsigned char *in, size_t len,
+    const unsigned char *key, size_t key_len,
+    const unsigned char *sbox, size_t sbox_len)
+{
+    unsigned char state[8] = {0}, block[8];
+    size_t i, take, written;
+    uint32_t selected;
+    if (!valid_cipher_params(key, key_len, sbox, sbox_len) ||
+        bits < 1 || bits > 32 || !out || !in || len <= 8 ||
+        capacity < (bits + 7) / 8) {
+        return 0;
+    }
+    written = (bits + 7) / 8;
+    while (len) {
+        take = len < 8 ? len : 8;
+        memset(block, 0, 8);
+        memcpy(block, in, take);
+        for (i = 0; i < 8; ++i) {
+            block[i] ^= state[i];
+        }
+        gost_rounds(state, block, key, sbox, 16, 0);
+        len -= take;
+        in += take;
+    }
+    selected = load_le32(state) >> (32 - bits);
+    for (i = 0; i < written; ++i) {
+        out[i] = (unsigned char)(selected >> (8 * i));
+    }
+    sodium_memzero(state, sizeof state);
+    sodium_memzero(block, sizeof block);
+    return 1;
 }
 
 /* A: rotate by one 64-bit word and mix the two leading words. */

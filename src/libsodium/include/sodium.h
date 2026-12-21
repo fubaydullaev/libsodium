@@ -26,6 +26,7 @@
 #include "sodium/crypto_generichash_blake2b.h"
 #include "sodium/crypto_hash.h"
 #include "sodium/crypto_hash_ozmst285_alg2.h"
+#include "sodium/crypto_ozmst.h"
 #include "sodium/crypto_hash_sha256.h"
 #include "sodium/crypto_hash_sha3.h"
 #include "sodium/crypto_hash_sha512.h"

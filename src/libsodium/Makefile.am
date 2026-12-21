@@ -48,6 +48,10 @@ libsodium_la_SOURCES = \
 	crypto_generichash/blake2b/ref/generichash_blake2b.c \
 	crypto_hash/crypto_hash.c \
 	crypto_hash/ozmst285_alg2.c \
+	crypto_hash/ozmst285_alg1.c \
+	crypto_hash/ozmst285_alg1_128.c \
+	crypto_hash/ozmst285_alg1_key.c \
+	crypto_hash/ozmst285_alg1_checked.c \
 	crypto_hash/sha256/hash_sha256.c \
 	crypto_hash/sha256/cp/hash_sha256_cp.c \
 	crypto_hash/sha512/hash_sha512.c \
@@ -116,6 +120,9 @@ libsodium_la_SOURCES = \
 	crypto_stream/chacha20/ref/chacha20_ref.h \
 	crypto_stream/chacha20/ref/chacha20_ref.c \
 	crypto_stream/crypto_stream.c \
+	crypto_stream/ozmst270_alg1.c \
+	crypto_stream/ozmst270_alg1_keys.c \
+	crypto_stream/ozmst270_alg2.c \
 	crypto_stream/salsa20/stream_salsa20.c \
 	crypto_stream/salsa20/stream_salsa20.h \
 	crypto_stream/xsalsa20/stream_xsalsa20.c \
