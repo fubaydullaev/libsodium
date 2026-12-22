@@ -25,7 +25,10 @@ invalid table. One-shot output can overlap the input because writing is
 deferred until all input is absorbed.
 
 The compression uses unsigned arithmetic, explicit little-endian bytes,
-fixed table scans and the zero-block rule for empty messages. No OpenSSL
+fixed table scans and the original zero-block rule for empty messages. The
+explicit `crypto_hash_ozmst285_alg2_ex` and streaming
+`crypto_hash_ozmst285_alg2_final_ex` APIs accept mode 0 to use the legacy
+two-trailer empty-message rule, or mode 1 for the original rule. No OpenSSL
 or Botan dependency is used at runtime. Fixed-address table access is
 one precaution, not independent side-channel assurance.
 

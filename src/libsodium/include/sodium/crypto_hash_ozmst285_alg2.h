@@ -50,6 +50,16 @@ int crypto_hash_ozmst285_alg2(unsigned char *out, const unsigned char *in,
                              unsigned long long inlen,
                              const unsigned char *sbox, size_t sboxlen);
 
+/* 0 selects the two-trailer legacy empty-message rule; 1 retains the original rule. */
+SODIUM_EXPORT
+int crypto_hash_ozmst285_alg2_final_ex(crypto_hash_ozmst285_alg2_state *state,
+                                      unsigned char *out, int empty_message_block);
+
+SODIUM_EXPORT
+int crypto_hash_ozmst285_alg2_ex(unsigned char *out, const unsigned char *in,
+                                unsigned long long inlen, const unsigned char *sbox,
+                                size_t sboxlen, int empty_message_block);
+
 #ifdef __cplusplus
 }
 #endif

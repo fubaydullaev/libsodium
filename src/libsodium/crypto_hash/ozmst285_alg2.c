@@ -351,8 +351,8 @@ crypto_hash_ozmst285_alg2_update(crypto_hash_ozmst285_alg2_state *state,
 }
 
 int
-crypto_hash_ozmst285_alg2_final(crypto_hash_ozmst285_alg2_state *state,
-                               unsigned char *out)
+crypto_hash_ozmst285_alg2_final_ex(crypto_hash_ozmst285_alg2_state *state,
+                                  unsigned char *out, int empty_message_block)
 {
     unsigned char length_block[32] = { 0 };
     uint64_t bits;
@@ -360,11 +360,12 @@ crypto_hash_ozmst285_alg2_final(crypto_hash_ozmst285_alg2_state *state,
     unsigned int i;
 
     if (state == NULL || state->active != 1 || out == NULL ||
+        (empty_message_block != 0 && empty_message_block != 1) ||
         state->count > OZMST_MAX_BYTES) {
         return -1;
     }
     used = (size_t) (state->count % 32);
-    if (used != 0 || state->count == 0) {
+    if (used != 0 || (state->count == 0 && empty_message_block)) {
         memset(state->buffer + used, 0, 32 - used);
         absorb(state, state->buffer);
     }
@@ -380,20 +381,35 @@ crypto_hash_ozmst285_alg2_final(crypto_hash_ozmst285_alg2_state *state,
 }
 
 int
-crypto_hash_ozmst285_alg2(unsigned char *out, const unsigned char *in,
-                         unsigned long long inlen, const unsigned char *sbox,
-                         size_t sboxlen)
+crypto_hash_ozmst285_alg2_final(crypto_hash_ozmst285_alg2_state *state,
+                               unsigned char *out)
+{
+    return crypto_hash_ozmst285_alg2_final_ex(state, out, 1);
+}
+
+int
+crypto_hash_ozmst285_alg2_ex(unsigned char *out, const unsigned char *in,
+                            unsigned long long inlen, const unsigned char *sbox,
+                            size_t sboxlen, int empty_message_block)
 {
     crypto_hash_ozmst285_alg2_state state;
     int rc = -1;
 
-    if (out == NULL) {
+    if (out == NULL || (empty_message_block != 0 && empty_message_block != 1)) {
         return -1;
     }
     if (crypto_hash_ozmst285_alg2_init(&state, sbox, sboxlen) == 0 &&
         crypto_hash_ozmst285_alg2_update(&state, in, inlen) == 0) {
-        rc = crypto_hash_ozmst285_alg2_final(&state, out);
+        rc = crypto_hash_ozmst285_alg2_final_ex(&state, out, empty_message_block);
     }
     sodium_memzero(&state, sizeof state);
     return rc;
+}
+
+int
+crypto_hash_ozmst285_alg2(unsigned char *out, const unsigned char *in,
+                         unsigned long long inlen, const unsigned char *sbox,
+                         size_t sboxlen)
+{
+    return crypto_hash_ozmst285_alg2_ex(out, in, inlen, sbox, sboxlen, 1);
 }
